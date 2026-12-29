@@ -220,6 +220,14 @@ DWDP keeps the barrier: its groups share no scheduling collectives.
 For shared-MLP attention DP, Python still requires global control: offline
 `Engine.collective_rpc` sends to one group leader but waits for all TP ranks.
 
+With shared-MLP attention DP on TPU, configure HiCache storage at startup
+with `--hicache-storage-backend`. Both Python and Rust temporarily reject
+attaching a new backend at runtime. Even if all groups receive the request
+at once, one may be idle and start creating storage groups while another is
+busy and resumes scheduling. The two operations wait for different collectives.
+Existing storage policy updates and ordinary HiCache use are unchanged.
+
+
 Elastic EP joiners are rejected (`--elastic-ep-join-mode scale`, or `recover` with
 attention DP and local control broadcast): a joiner's world group includes ranks
 that are already serving, which never enter the joiner's startup cleanup barriers.
